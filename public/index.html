@@ -156,7 +156,7 @@
     <!-- Columna Izquierda: Formulario -->
     <div class="left-panel">
       <h2>REGISTRO DE EMERGENCIA</h2>
-      <div class="filter-jurisdiction">Filtrar por Jurisdicción: Lima Centro ▼</div>
+      <div class="filter-jurisdiction">Filtrar por Jurisdicción: Lima Centro</div>
 
       <div class="section-title">01 - Información general</div>
       <div class="form-group">
@@ -256,7 +256,7 @@
 
     function selectHospital(id, nombre, camas, espec) {
       selectedHospitalId = id;
-      document.getElementById('displayHospitalName').innerText = nombre + ' ▲';
+      document.getElementById('displayHospitalName').innerText = nombre;
       document.getElementById('displayCamas').innerText = `Camas UCI Adultos: ${camas} Libres`;
       document.getElementById('displayEspecialistas').innerText = `Especialistas: ${espec}`;
     }

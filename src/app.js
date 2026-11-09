@@ -1,33 +1,28 @@
-require('dotenv').config();
 const express = require('express');
-const cors = require('cors');
 const path = require('path');
+const dotenv = require('dotenv');
 
-const solicitudRoutes = require('./routes/solicitudRoutes');
-const { establecimientos } = require('./models/dataStore');
+dotenv.config();
 
 const app = express();
+const PORT = process.env.PORT || 4000;
 
-app.use(cors());
+// Middleware para procesar JSON y datos de formularios
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
-// Servir archivos estáticos del frontend
+// Servir archivos estáticos de la Single Page Application (SPA)
 app.use(express.static(path.join(__dirname, '../public')));
 
-// Endpoints de la API
-app.get('/api/establecimientos', (req, res) => {
-  res.json({ ok: true, establecimientos });
-});
+// Importar módulos de rutas
+const establecimientoRoutes = require('./routes/establecimientoRoutes');
+const solicitudRoutes = require('./routes/solicitudRoutes');
 
-app.use('/api', solicitudRoutes);
+// Vincular enrutadores REST
+app.use('/api/establecimientos', establecimientoRoutes);
+app.use('/api/solicitudes', solicitudRoutes);
 
-// Servir la vista de respuesta de la SPA
-app.get('/page', (req, res) => {
-  res.sendFile(path.join(__dirname, '../public/index.html'));
-});
-
-// Escuchar en el puerto configurado y en la IP pública (0.0.0.0)
-const PORT = process.env.PORT || 4000;
+// Servidor escuchando en la interfaz pública
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`Servidor SEM-DH ejecutándose en http://0.0.0.0:${PORT}`);
 });
