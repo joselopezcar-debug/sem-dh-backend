@@ -1,14 +1,16 @@
+// src/routes/solicitudRoutes.js
 const express = require('express');
 const router = express.Router();
-const { 
-  crearSolicitud, 
-  obtenerSolicitudPorToken, 
-  responderSolicitud 
+const {
+  obtenerSolicitudes,
+  crearSolicitud,
+  actualizarSolicitud,
+  eliminarSolicitud
 } = require('../controllers/solicitudController');
 
-// Rutas asociadas a la gestión de emergencias[cite: 3]
-router.post('/solicitudes', crearSolicitud);
-router.get('/solicitudes/:token', obtenerSolicitudPorToken);
-router.patch('/solicitudes/:token/responder', responderSolicitud);
+router.get('/', obtenerSolicitudes);
+router.post('/', crearSolicitud);
+router.put('/:id', actualizarSolicitud);
+router.delete('/:id', eliminarSolicitud);
 
 module.exports = router;

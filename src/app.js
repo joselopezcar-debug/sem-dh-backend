@@ -18,6 +18,10 @@ app.use(express.static(path.join(__dirname, '../public')));
 const establecimientoRoutes = require('./routes/establecimientoRoutes');
 const solicitudRoutes = require('./routes/solicitudRoutes');
 
+//importar auditoría
+const authRoutes = require('./routes/authRoutes');
+app.use('/api/auth', authRoutes);
+
 // Vincular enrutadores REST
 app.use('/api/establecimientos', establecimientoRoutes);
 app.use('/api/solicitudes', solicitudRoutes);
