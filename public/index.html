@@ -23,7 +23,7 @@
 
     /* Estilos Login / Registro */
     .auth-container {
-      max-width: 420px; margin: 60px auto; background: var(--card-bg); padding: 30px;
+      max-width: 440px; margin: 40px auto; background: var(--card-bg); padding: 30px;
       border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); border-top: 5px solid var(--primary);
     }
     .auth-header { text-align: center; margin-bottom: 20px; }
@@ -35,6 +35,18 @@
       font-weight: 600; color: #666; background: none; border: none;
     }
     .auth-tab.active { color: var(--primary); border-bottom: 3px solid var(--secondary); }
+
+    /* Accesos rápidos de prueba en login */
+    .quick-accounts {
+      margin-top: 18px; padding: 12px; background: #F8F9FA; border-radius: 6px;
+      border: 1px dashed #CCC; font-size: 0.8rem; color: #444;
+    }
+    .quick-accounts strong { color: var(--primary); display: block; margin-bottom: 6px; }
+    .quick-accounts button {
+      background: #E0E6ED; border: none; padding: 4px 8px; border-radius: 4px;
+      cursor: pointer; font-size: 0.75rem; margin: 2px; color: var(--primary); font-weight: 600;
+    }
+    .quick-accounts button:hover { background: var(--secondary); color: white; }
 
     /* Formularios */
     .form-group { margin-bottom: 15px; }
@@ -52,6 +64,11 @@
       padding: 6px 12px; border-radius: 4px; font-weight: 600; cursor: pointer; font-size: 0.8rem;
     }
     .btn-map:hover { background-color: #0082b3; }
+    .btn-map-own {
+      background-color: #DC3545; color: white; border: none;
+      padding: 6px 12px; border-radius: 4px; font-weight: 600; cursor: pointer; font-size: 0.8rem;
+    }
+    .btn-map-own:hover { background-color: #b02a37; }
     .alert { padding: 10px; border-radius: 5px; margin-bottom: 15px; font-size: 0.85rem; text-align: center; }
     .alert-error { background: #F8D7DA; color: #721C24; }
     .alert-success { background: #D4EDDA; color: #155724; }
@@ -59,7 +76,11 @@
     /* Estilos Dashboard */
     header {
       background-color: var(--primary); color: white; padding: 18px 25px; border-radius: 8px;
-      display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px;
+    }
+    .sede-badge {
+      display: inline-block; background: rgba(255,255,255,0.15); padding: 4px 10px;
+      border-radius: 4px; font-size: 0.82rem; margin-top: 4px; color: #7FDBFF;
     }
     .user-info { display: flex; align-items: center; gap: 15px; font-size: 0.9rem; }
     .btn-logout {
@@ -84,16 +105,16 @@
 
     /* Contenedor del Mapa */
     #map {
-      height: 450px;
-      width: 100%;
-      border-radius: 8px;
-      border: 2px solid var(--border);
-      margin-top: 15px;
-      z-index: 1;
+      height: 450px; width: 100%; border-radius: 8px; border: 2px solid var(--border);
+      margin-top: 15px; z-index: 1;
     }
-    .map-controls {
-      display: flex; gap: 10px; margin-top: 15px; flex-wrap: wrap;
+    .map-controls { display: flex; gap: 10px; margin-top: 15px; flex-wrap: wrap; align-items: center; }
+    .map-legend {
+      display: flex; gap: 16px; font-size: 0.85rem; margin-top: 10px; padding: 8px 12px;
+      background: #F8F9FA; border-radius: 6px; border: 1px solid var(--border);
     }
+    .dot-red { height: 12px; width: 12px; background-color: #CB2B3E; border-radius: 50%; display: inline-block; margin-right: 5px; }
+    .dot-blue { height: 12px; width: 12px; background-color: #2A81CB; border-radius: 50%; display: inline-block; margin-right: 5px; }
     .localidad-info {
       margin-top: 8px; padding: 8px 12px; background: #E6F4FA;
       border-left: 4px solid var(--secondary); font-size: 0.85rem; color: var(--primary);
@@ -119,14 +140,22 @@
     <!-- Formulario Login -->
     <form id="form-login" onsubmit="procesarLogin(event)">
       <div class="form-group">
-        <label>Correo Electrónico</label>
-        <input type="email" id="login-correo" required placeholder="ejemplo@semdh.gob.pe" value="admin@semdh.gob.pe">
+        <label>Correo Electrónico Institucional</label>
+        <input type="email" id="login-correo" required placeholder="ejemplo@semdh.gob.pe" value="norte@semdh.gob.pe">
       </div>
       <div class="form-group">
         <label>Contraseña</label>
-        <input type="password" id="login-password" required placeholder="••••••••" value="admin123">
+        <input type="password" id="login-password" required placeholder="••••••••" value="norte123">
       </div>
       <button type="submit" class="btn-action">Ingresar al Sistema</button>
+
+      <div class="quick-accounts">
+        <strong>Accesos rápidos por localidad:</strong>
+        <button type="button" onclick="autocompletarLogin('norte@semdh.gob.pe', 'norte123')">C.S. Norte</button>
+        <button type="button" onclick="autocompletarLogin('central@semdh.gob.pe', 'central123')">Hosp. Central</button>
+        <button type="button" onclick="autocompletarLogin('sur@semdh.gob.pe', 'sur123')">Posta Sur</button>
+        <button type="button" onclick="autocompletarLogin('admin@semdh.gob.pe', 'admin123')">Admin General</button>
+      </div>
     </form>
 
     <!-- Formulario Registro -->
@@ -137,7 +166,7 @@
       </div>
       <div class="form-group">
         <label>Correo Electrónico</label>
-        <input type="email" id="reg-correo" required placeholder="juan.perez@correo.com">
+        <input type="email" id="reg-correo" required placeholder="juan.perez@semdh.gob.pe">
       </div>
       <div class="form-group">
         <label>Contraseña</label>
@@ -145,10 +174,14 @@
       </div>
       <div class="form-group">
         <label>Tipo de Perfil</label>
-        <select id="reg-rol">
-          <option value="solicitante">Personal de Establecimiento (Solicitante)</option>
+        <select id="reg-rol" onchange="toggleSelectSedeRegistro()">
+          <option value="solicitante">Personal de Establecimiento (Localidad)</option>
           <option value="admin">Administrador / Gestor Distrital</option>
         </select>
+      </div>
+      <div class="form-group" id="grupo-reg-sede">
+        <label>Centro / Hospital al que pertenece</label>
+        <select id="reg-establecimiento"></select>
       </div>
       <button type="submit" class="btn-action">Crear Cuenta</button>
     </form>
@@ -159,6 +192,7 @@
     <header>
       <div>
         <h1>SEM-DH | Gestión Distrital</h1>
+        <div id="header-sede-info" class="sede-badge">Sede: Cargando...</div>
       </div>
       <div class="user-info">
         <span id="header-usuario">Usuario</span>
@@ -168,7 +202,7 @@
 
     <div class="nav-tabs">
       <button class="tab-btn active" id="btn-tab-solicitudes" onclick="switchTab('solicitudes')">Bandeja de Solicitudes</button>
-      <button class="tab-btn" id="btn-tab-establecimientos" onclick="switchTab('establecimientos')">Catálogo de Establecimientos</button>
+      <button class="tab-btn" id="btn-tab-establecimientos" onclick="switchTab('establecimientos')">Otros Centros (Catálogo)</button>
       <button class="tab-btn" id="btn-tab-mapa" onclick="switchTab('mapa')">📍 Mapa de Localidades</button>
     </div>
 
@@ -183,7 +217,7 @@
         <h3 style="margin-bottom: 10px;">Registrar Nueva Solicitud</h3>
         <form id="solicitudForm" onsubmit="crearSolicitud(event)">
           <div class="form-group">
-            <label>Establecimiento / Hospital</label>
+            <label>Centro de Destino (Otros Establecimientos)</label>
             <select id="selectEstablecimiento" required onchange="actualizarInfoLocalidadForm()"></select>
             <div id="info-localidad-form" class="localidad-info"></div>
           </div>
@@ -220,9 +254,10 @@
       </table>
     </section>
 
-    <!-- Sección Establecimientos -->
+    <!-- Sección Establecimientos (Solo los otros centros) -->
     <section id="tab-establecimientos" class="card hidden">
-      <h2>Establecimientos y Hospitales Registrados</h2>
+      <h2 id="titulo-catalogo">Otros Centros y Hospitales Disponibles</h2>
+      <p id="subtitulo-catalogo" style="color: #666; font-size: 0.9rem; margin-top: 4px;"></p>
       <table>
         <thead>
           <tr>
@@ -242,10 +277,15 @@
     <section id="tab-mapa" class="card hidden">
       <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
         <div>
-          <h2>Mapa Distrital de Establecimientos de Salud</h2>
-          <p style="color: #666; font-size: 0.9rem; margin-top: 4px;">Seleccione un hospital para centrar su localidad o haga clic en los marcadores.</p>
+          <h2>Mapa Distrital de Establecimientos</h2>
+          <p style="color: #666; font-size: 0.9rem; margin-top: 4px;">Visualice su centro registrado en rojo y las demás localidades disponibles en azul.</p>
         </div>
         <button class="btn-action" style="width: auto;" onclick="centrarVistaGeneral()">Vista General Distrital</button>
+      </div>
+
+      <div class="map-legend">
+        <span><span class="dot-red"></span><strong>Tu Centro Registrado</strong></span>
+        <span><span class="dot-blue"></span>Otros Centros de la Red</span>
       </div>
 
       <!-- Botones rápidos de acceso por hospital -->
@@ -266,13 +306,62 @@
     let mapa = null;
     let marcadoresMap = {};
 
-    document.addEventListener('DOMContentLoaded', () => {
+    // Iconos personalizados para Leaflet (Rojo para sede propia, Azul para otras)
+    const iconoRojo = new L.Icon({
+      iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-red.png',
+      shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png',
+      iconSize: [25, 41],
+      iconAnchor: [12, 41],
+      popupAnchor: [1, -34],
+      shadowSize: [41, 41]
+    });
+
+    const iconoAzul = new L.Icon({
+      iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-blue.png',
+      shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png',
+      iconSize: [25, 41],
+      iconAnchor: [12, 41],
+      popupAnchor: [1, -34],
+      shadowSize: [41, 41]
+    });
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      // Precargar establecimientos para llenar el select del formulario de registro
+      await precargarEstablecimientosRegistro();
+
       const sesionGuardada = localStorage.getItem('semdh_usuario');
       if (sesionGuardada) {
         usuarioActual = JSON.parse(sesionGuardada);
         iniciarDashboard();
       }
     });
+
+    async function precargarEstablecimientosRegistro() {
+      const res = await fetch(`${API_URL}/establecimientos`);
+      const data = await res.json();
+      if (data.ok) {
+        establecimientosCache = data.establecimientos;
+        const regSelect = document.getElementById('reg-establecimiento');
+        regSelect.innerHTML = data.establecimientos.map(e => 
+          `<option value="${e.id}">${e.nombre} (${e.direccion})</option>`
+        ).join('');
+      }
+    }
+
+    function autocompletarLogin(correo, pass) {
+      document.getElementById('login-correo').value = correo;
+      document.getElementById('login-password').value = pass;
+    }
+
+    function toggleSelectSedeRegistro() {
+      const rol = document.getElementById('reg-rol').value;
+      const grupoSede = document.getElementById('grupo-reg-sede');
+      if (rol === 'admin') {
+        grupoSede.classList.add('hidden');
+      } else {
+        grupoSede.classList.remove('hidden');
+      }
+    }
 
     function mostrarFormAuth(tipo) {
       document.getElementById('auth-alert').classList.add('hidden');
@@ -320,11 +409,13 @@
 
     async function procesarRegistro(e) {
       e.preventDefault();
+      const rol = document.getElementById('reg-rol').value;
       const body = {
         nombre: document.getElementById('reg-nombre').value,
         correo: document.getElementById('reg-correo').value,
         password: document.getElementById('reg-password').value,
-        rol: document.getElementById('reg-rol').value
+        rol: rol,
+        establecimientoId: rol === 'solicitante' ? document.getElementById('reg-establecimiento').value : null
       };
 
       const res = await fetch(`${API_URL}/auth/register`, {
@@ -356,12 +447,21 @@
 
       await cargarEstablecimientos();
       await cargarSolicitudes();
+      switchTab('solicitudes');
     }
 
     function cerrarSesion() {
       localStorage.removeItem('semdh_token');
       localStorage.removeItem('semdh_usuario');
       usuarioActual = null;
+      
+      // Destruir instancia del mapa para que se regenere con los colores del próximo usuario
+      if (mapa) {
+        mapa.remove();
+        mapa = null;
+        marcadoresMap = {};
+      }
+
       document.getElementById('vista-dashboard').classList.add('hidden');
       document.getElementById('vista-auth').classList.remove('hidden');
     }
@@ -388,7 +488,7 @@
       const est = establecimientosCache.find(e => e.id === idSeleccionado);
       const infoDiv = document.getElementById('info-localidad-form');
       if (est && infoDiv) {
-        infoDiv.innerHTML = `📍 <strong>Ubicación:</strong> ${est.direccion} (Lat: ${est.lat}, Lng: ${est.lng})`;
+        infoDiv.innerHTML = `📍 <strong>Ubicación destino:</strong> ${est.direccion} (Lat: ${est.lat}, Lng: ${est.lng})`;
       }
     }
 
@@ -397,9 +497,25 @@
       const data = await res.json();
       if (data.ok) {
         establecimientosCache = data.establecimientos;
-        
-        // Tabla de establecimientos con botón para ir directo al mapa
-        document.getElementById('tablaEstablecimientos').innerHTML = data.establecimientos.map(e => `
+        const miSedeId = usuarioActual.establecimientoId;
+        const miSede = establecimientosCache.find(e => e.id === miSedeId);
+
+        // Actualizar etiqueta de sede en el header
+        if (miSede) {
+          document.getElementById('header-sede-info').textContent = `📍 Sede Conectada: ${miSede.nombre} (${miSede.direccion})`;
+          document.getElementById('subtitulo-catalogo').textContent = `Mostrando los centros disponibles excluyendo tu sede actual (${miSede.nombre}).`;
+        } else {
+          document.getElementById('header-sede-info').textContent = `🌐 Supervisión Global (Todos los centros)`;
+          document.getElementById('subtitulo-catalogo').textContent = `Vista completa de administración distrital.`;
+        }
+
+        // Filtrar catálogo: Si el usuario pertenece a un centro, mostrar SOLO LOS OTROS centros
+        const otrosCentros = miSedeId
+          ? establecimientosCache.filter(e => e.id !== miSedeId)
+          : establecimientosCache;
+
+        // Renderizar tabla de catálogo con los otros centros
+        document.getElementById('tablaEstablecimientos').innerHTML = otrosCentros.map(e => `
           <tr>
             <td><strong>${e.id}</strong></td>
             <td>${e.nombre}</td>
@@ -412,22 +528,26 @@
           </tr>
         `).join('');
 
-        // Select del formulario de solicitudes
-        document.getElementById('selectEstablecimiento').innerHTML = data.establecimientos.map(e => 
+        // Select del formulario de solicitudes (también muestra solo los otros centros)
+        document.getElementById('selectEstablecimiento').innerHTML = otrosCentros.map(e => 
           `<option value="${e.id}">${e.nombre}</option>`
         ).join('');
 
-        // Botones rápidos encima del mapa
-        document.getElementById('map-quick-buttons').innerHTML = data.establecimientos.map(e => 
-          `<button class="btn-map" onclick="enfocarEstablecimiento('${e.id}')">🏥 ${e.nombre}</button>`
-        ).join('');
+        // Botones rápidos encima del mapa (todos los centros, resaltando en rojo el propio)
+        document.getElementById('map-quick-buttons').innerHTML = establecimientosCache.map(e => {
+          const esMio = e.id === miSedeId;
+          return `<button class="${esMio ? 'btn-map-own' : 'btn-map'}" onclick="enfocarEstablecimiento('${e.id}')">
+            ${esMio ? '📌 Mi Sede: ' : '🏥 '}${e.nombre}
+          </button>`;
+        }).join('');
       }
     }
 
-    // Lógica del Mapa Interactivo (Leaflet + CartoDB Voyager)
+    // Lógica del Mapa Interactivo (Esri World Street Map + Pines Rojo/Azul)
     function inicializarMapa() {
+      const miSedeId = usuarioActual.establecimientoId;
+
       if (!mapa) {
-        // Coordenadas centrales de Lima Metropolitana
         mapa = L.map('map').setView([-12.055, -77.025], 11);
 
         L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
@@ -437,10 +557,19 @@
 
         establecimientosCache.forEach(est => {
           if (est.lat && est.lng) {
-            const marker = L.marker([est.lat, est.lng]).addTo(mapa);
+            const esMiCentro = est.id === miSedeId;
+            const iconoUsar = esMiCentro ? iconoRojo : iconoAzul;
+
+            const marker = L.marker([est.lat, est.lng], { icon: iconoUsar }).addTo(mapa);
+            
+            const etiquetaPropia = esMiCentro
+              ? `<div style="background:#DC3545; color:white; padding:3px 6px; border-radius:3px; font-size:11px; font-weight:bold; margin-bottom:6px; text-align:center;">★ TU CENTRO REGISTRADO</div>`
+              : '';
+
             marker.bindPopup(`
-              <div style="font-family: 'Segoe UI', sans-serif; min-width: 180px;">
-                <h4 style="color: #003366; margin-bottom: 4px;">${est.nombre}</h4>
+              <div style="font-family: 'Segoe UI', sans-serif; min-width: 190px;">
+                ${etiquetaPropia}
+                <h4 style="color: ${esMiCentro ? '#DC3545' : '#003366'}; margin-bottom: 4px;">${est.nombre}</h4>
                 <p style="font-size: 12px; margin: 2px 0;"><strong>Código:</strong> ${est.id}</p>
                 <p style="font-size: 12px; margin: 2px 0;"><strong>Dirección:</strong> ${est.direccion}</p>
                 <p style="font-size: 12px; margin: 2px 0;"><strong>Capacidad:</strong> ${est.capacidad} personas</p>
@@ -454,6 +583,10 @@
 
       setTimeout(() => {
         mapa.invalidateSize();
+        // Si el usuario tiene una sede asignada, abrir su popup rojo por defecto
+        if (miSedeId && marcadoresMap[miSedeId]) {
+          marcadoresMap[miSedeId].openPopup();
+        }
       }, 200);
     }
 

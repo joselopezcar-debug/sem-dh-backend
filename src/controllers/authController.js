@@ -4,12 +4,20 @@ const dataStore = require('../models/dataStore');
 
 const registrarUsuario = (req, res) => {
   try {
-    const { nombre, correo, password, rol } = req.body;
+    const { nombre, correo, password, rol, establecimientoId } = req.body;
 
     if (!nombre || !correo || !password) {
       return res.status(400).json({
         ok: false,
         mensaje: 'Todos los campos (nombre, correo, password) son obligatorios.'
+      });
+    }
+
+    const rolFinal = rol === 'admin' ? 'admin' : 'solicitante';
+    if (rolFinal === 'solicitante' && !establecimientoId) {
+      return res.status(400).json({
+        ok: false,
+        mensaje: 'Debe seleccionar el establecimiento o localidad al que pertenece.'
       });
     }
 
@@ -26,7 +34,8 @@ const registrarUsuario = (req, res) => {
       nombre,
       correo: correo.toLowerCase(),
       password: dataStore.hashPassword(password),
-      rol: rol === 'admin' ? 'admin' : 'solicitante'
+      rol: rolFinal,
+      establecimientoId: rolFinal === 'admin' ? null : establecimientoId
     };
 
     dataStore.usuarios.push(nuevoUsuario);
@@ -38,7 +47,8 @@ const registrarUsuario = (req, res) => {
         id: nuevoUsuario.id,
         nombre: nuevoUsuario.nombre,
         correo: nuevoUsuario.correo,
-        rol: nuevoUsuario.rol
+        rol: nuevoUsuario.rol,
+        establecimientoId: nuevoUsuario.establecimientoId
       }
     });
   } catch (error) {
@@ -73,7 +83,8 @@ const loginUsuario = (req, res) => {
       id: usuario.id,
       nombre: usuario.nombre,
       correo: usuario.correo,
-      rol: usuario.rol
+      rol: usuario.rol,
+      establecimientoId: usuario.establecimientoId || null
     };
 
     dataStore.sesiones[token] = datosSesion;

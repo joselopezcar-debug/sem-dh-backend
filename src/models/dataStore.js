@@ -13,7 +13,32 @@ const dataStore = {
       nombre: 'Administrador General',
       correo: 'admin@semdh.gob.pe',
       password: hashPassword('admin123'),
-      rol: 'admin'
+      rol: 'admin',
+      establecimientoId: null // El admin supervisa todos los centros
+    },
+    {
+      id: 'USR-002',
+      nombre: 'Gestor Centro Norte',
+      correo: 'norte@semdh.gob.pe',
+      password: hashPassword('norte123'),
+      rol: 'solicitante',
+      establecimientoId: 'EST-001'
+    },
+    {
+      id: 'USR-003',
+      nombre: 'Gestor Hospital Central',
+      correo: 'central@semdh.gob.pe',
+      password: hashPassword('central123'),
+      rol: 'solicitante',
+      establecimientoId: 'EST-002'
+    },
+    {
+      id: 'USR-004',
+      nombre: 'Gestor Posta Sur',
+      correo: 'sur@semdh.gob.pe',
+      password: hashPassword('sur123'),
+      rol: 'solicitante',
+      establecimientoId: 'EST-003'
     }
   ],
   sesiones: {},
@@ -52,7 +77,7 @@ const dataStore = {
       establecimientoId: 'EST-001',
       tipoServicio: 'Mantenimiento Preventivo',
       descripcion: 'Revisión del tablero eléctrico principal',
-      correoSolicitante: 'admin@semdh.gob.pe',
+      correoSolicitante: 'central@semdh.gob.pe',
       estado: 'Pendiente',
       fechaCreacion: new Date().toISOString()
     }
