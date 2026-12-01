@@ -161,29 +161,47 @@
     <!-- Formulario Registro -->
     <form id="form-register" class="hidden" onsubmit="procesarRegistro(event)">
       <div class="form-group">
-        <label>Nombre Completo</label>
-        <input type="text" id="reg-nombre" required placeholder="Juan Pérez">
+        <label>Nombre del Responsable</label>
+        <input type="text" id="reg-nombre" required placeholder="Ej. Dra. María Gómez">
       </div>
       <div class="form-group">
-        <label>Correo Electrónico</label>
-        <input type="email" id="reg-correo" required placeholder="juan.perez@semdh.gob.pe">
+        <label>Correo Electrónico Institucional</label>
+        <input type="email" id="reg-correo" required placeholder="posta.sanmiguel@semdh.gob.pe">
       </div>
       <div class="form-group">
-        <label>Contraseña</label>
+        <label>Contraseña de Acceso</label>
         <input type="password" id="reg-password" required placeholder="Mínimo 6 caracteres" minlength="6">
       </div>
       <div class="form-group">
-        <label>Tipo de Perfil</label>
-        <select id="reg-rol" onchange="toggleSelectSedeRegistro()">
-          <option value="solicitante">Personal de Establecimiento (Localidad)</option>
-          <option value="admin">Administrador / Gestor Distrital</option>
+        <label>Tipo de Cuenta</label>
+        <select id="reg-rol" onchange="toggleCamposCentroNuevo()">
+          <option value="solicitante">Nuevo Centro Público / Establecimiento</option>
+          <option value="admin">Administrador General Distrital</option>
         </select>
       </div>
-      <div class="form-group" id="grupo-reg-sede">
-        <label>Centro / Hospital al que pertenece</label>
-        <select id="reg-establecimiento"></select>
+
+      <div id="campos-nuevo-centro">
+        <div class="form-group">
+          <label>Nombre del Centro Público</label>
+          <input type="text" id="reg-centro-nombre" required placeholder="Ej. Centro de Salud El Agustino">
+        </div>
+        <div class="form-group">
+          <label>Dirección / Localidad</label>
+          <input type="text" id="reg-centro-direccion" required placeholder="Ej. Av. Riva Agüero 1150, El Agustino">
+        </div>
+        <div class="form-group" style="display: flex; gap: 10px;">
+          <div style="flex: 1;">
+            <label>Latitud (Opcional)</label>
+            <input type="number" step="any" id="reg-centro-lat" placeholder="-12.0432">
+          </div>
+          <div style="flex: 1;">
+            <label>Longitud (Opcional)</label>
+            <input type="number" step="any" id="reg-centro-lng" placeholder="-77.0015">
+          </div>
+        </div>
       </div>
-      <button type="submit" class="btn-action">Crear Cuenta</button>
+
+      <button type="submit" class="btn-action">Registrar Centro y Cuenta</button>
     </form>
   </div>
 
@@ -353,13 +371,20 @@
       document.getElementById('login-password').value = pass;
     }
 
-    function toggleSelectSedeRegistro() {
+    function toggleCamposCentroNuevo() {
       const rol = document.getElementById('reg-rol').value;
-      const grupoSede = document.getElementById('grupo-reg-sede');
+      const contenedor = document.getElementById('campos-nuevo-centro');
+      const inputNombre = document.getElementById('reg-centro-nombre');
+      const inputDir = document.getElementById('reg-centro-direccion');
+
       if (rol === 'admin') {
-        grupoSede.classList.add('hidden');
+        contenedor.classList.add('hidden');
+        inputNombre.required = false;
+        inputDir.required = false;
       } else {
-        grupoSede.classList.remove('hidden');
+        contenedor.classList.remove('hidden');
+        inputNombre.required = true;
+        inputDir.required = true;
       }
     }
 
@@ -410,12 +435,17 @@
     async function procesarRegistro(e) {
       e.preventDefault();
       const rol = document.getElementById('reg-rol').value;
+      const correoRegistrado = document.getElementById('reg-correo').value;
+
       const body = {
         nombre: document.getElementById('reg-nombre').value,
-        correo: document.getElementById('reg-correo').value,
+        correo: correoRegistrado,
         password: document.getElementById('reg-password').value,
         rol: rol,
-        establecimientoId: rol === 'solicitante' ? document.getElementById('reg-establecimiento').value : null
+        nombreCentro: document.getElementById('reg-centro-nombre').value,
+        direccionCentro: document.getElementById('reg-centro-direccion').value,
+        lat: document.getElementById('reg-centro-lat').value,
+        lng: document.getElementById('reg-centro-lng').value
       };
 
       const res = await fetch(`${API_URL}/auth/register`, {
@@ -426,9 +456,12 @@
       const data = await res.json();
 
       if (data.ok) {
-        mostrarAlertaAuth('Registro exitoso. Ahora puede iniciar sesión.', 'success');
         document.getElementById('form-register').reset();
-        setTimeout(() => mostrarFormAuth('login'), 1500);
+        mostrarFormAuth('login');
+        // Dejar el correo recién registrado escrito en el Login
+        document.getElementById('login-correo').value = correoRegistrado;
+        document.getElementById('login-password').value = '';
+        mostrarAlertaAuth('¡Centro registrado correctamente! Ingrese su contraseña para acceder.', 'success');
       } else {
         mostrarAlertaAuth(data.mensaje, 'error');
       }

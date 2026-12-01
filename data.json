@@ -1,0 +1,76 @@
+{
+  "usuarios": [
+    {
+      "id": "USR-001",
+      "nombre": "Administrador General",
+      "correo": "admin@semdh.gob.pe",
+      "password": "240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9",
+      "rol": "admin",
+      "establecimientoId": null
+    },
+    {
+      "id": "USR-002",
+      "nombre": "Gestor Centro Norte",
+      "correo": "norte@semdh.gob.pe",
+      "password": "491fd0f46cf06a85d877c970b0fa42b908c052bed1dde9849172e958b2d654e3",
+      "rol": "solicitante",
+      "establecimientoId": "EST-001"
+    },
+    {
+      "id": "USR-003",
+      "nombre": "Gestor Hospital Central",
+      "correo": "central@semdh.gob.pe",
+      "password": "0b3bea7f546052a38625a6e9a9176a9e5863575678296a1cd02c14b63260eef3",
+      "rol": "solicitante",
+      "establecimientoId": "EST-002"
+    },
+    {
+      "id": "USR-004",
+      "nombre": "Gestor Posta Sur",
+      "correo": "sur@semdh.gob.pe",
+      "password": "3963457781fb7a0d5c05f643a76c414611270c4d16d767712eac8a28ff74a5e5",
+      "rol": "solicitante",
+      "establecimientoId": "EST-003"
+    }
+  ],
+  "establecimientos": [
+    {
+      "id": "EST-001",
+      "nombre": "Centro de Salud Norte",
+      "direccion": "Av. Túpac Amaru 1240, Independencia",
+      "lat": -11.9901,
+      "lng": -77.0565,
+      "capacidad": 50,
+      "estado": "Activo"
+    },
+    {
+      "id": "EST-002",
+      "nombre": "Hospital Central Distrital",
+      "direccion": "Jr. Carabaya 450, Cercado de Lima",
+      "lat": -12.0464,
+      "lng": -77.0305,
+      "capacidad": 200,
+      "estado": "Activo"
+    },
+    {
+      "id": "EST-003",
+      "nombre": "Posta Médica Sur",
+      "direccion": "Av. Pachacútec 3410, Villa María del Triunfo",
+      "lat": -12.1625,
+      "lng": -76.9436,
+      "capacidad": 30,
+      "estado": "Operativo"
+    }
+  ],
+  "solicitudes": [
+    {
+      "id": "SOL-1001",
+      "establecimientoId": "EST-001",
+      "tipoServicio": "Mantenimiento Preventivo",
+      "descripcion": "Revisión del tablero eléctrico principal",
+      "correoSolicitante": "central@semdh.gob.pe",
+      "estado": "Pendiente",
+      "fechaCreacion": "2026-12-01T01:06:14.173Z"
+    }
+  ]
+}

@@ -1,12 +1,15 @@
 // src/models/dataStore.js
+const fs = require('fs');
+const path = require('path');
 const crypto = require('crypto');
+
+const DB_FILE = path.join(__dirname, '../../data.json');
 
 const hashPassword = (password) => {
   return crypto.createHash('sha256').update(password).digest('hex');
 };
 
-const dataStore = {
-  hashPassword,
+const datosIniciales = {
   usuarios: [
     {
       id: 'USR-001',
@@ -14,7 +17,7 @@ const dataStore = {
       correo: 'admin@semdh.gob.pe',
       password: hashPassword('admin123'),
       rol: 'admin',
-      establecimientoId: null // El admin supervisa todos los centros
+      establecimientoId: null
     },
     {
       id: 'USR-002',
@@ -41,7 +44,6 @@ const dataStore = {
       establecimientoId: 'EST-003'
     }
   ],
-  sesiones: {},
   establecimientos: [
     {
       id: 'EST-001',
@@ -82,6 +84,35 @@ const dataStore = {
       fechaCreacion: new Date().toISOString()
     }
   ]
+};
+
+// Cargar datos guardados si existen, o inicializar archivo data.json
+let estadoCargado = datosIniciales;
+if (fs.existsSync(DB_FILE)) {
+  try {
+    const raw = fs.readFileSync(DB_FILE, 'utf-8');
+    estadoCargado = JSON.parse(raw);
+  } catch (err) {
+    console.error('Error leyendo data.json, usando datos iniciales:', err.message);
+  }
+} else {
+  fs.writeFileSync(DB_FILE, JSON.stringify(datosIniciales, null, 2), 'utf-8');
+}
+
+const dataStore = {
+  hashPassword,
+  usuarios: estadoCargado.usuarios,
+  establecimientos: estadoCargado.establecimientos,
+  solicitudes: estadoCargado.solicitudes,
+  sesiones: {},
+  guardarDatos() {
+    const snapshot = {
+      usuarios: this.usuarios,
+      establecimientos: this.establecimientos,
+      solicitudes: this.solicitudes
+    };
+    fs.writeFileSync(DB_FILE, JSON.stringify(snapshot, null, 2), 'utf-8');
+  }
 };
 
 module.exports = dataStore;

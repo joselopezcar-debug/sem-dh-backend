@@ -4,20 +4,22 @@ const dataStore = require('../models/dataStore');
 
 const registrarUsuario = (req, res) => {
   try {
-    const { nombre, correo, password, rol, establecimientoId } = req.body;
+    const {
+      nombre,
+      correo,
+      password,
+      rol,
+      nombreCentro,
+      direccionCentro,
+      capacidadCentro,
+      lat,
+      lng
+    } = req.body;
 
     if (!nombre || !correo || !password) {
       return res.status(400).json({
         ok: false,
-        mensaje: 'Todos los campos (nombre, correo, password) son obligatorios.'
-      });
-    }
-
-    const rolFinal = rol === 'admin' ? 'admin' : 'solicitante';
-    if (rolFinal === 'solicitante' && !establecimientoId) {
-      return res.status(400).json({
-        ok: false,
-        mensaje: 'Debe seleccionar el establecimiento o localidad al que pertenece.'
+        mensaje: 'Los campos nombre, correo y contraseña son obligatorio.'
       });
     }
 
@@ -29,20 +31,52 @@ const registrarUsuario = (req, res) => {
       });
     }
 
+    const rolFinal = rol === 'admin' ? 'admin' : 'solicitante';
+    let establecimientoIdAsignado = null;
+
+    // Si se registra un nuevo centro público, crear el establecimiento en la red
+    if (rolFinal === 'solicitante') {
+      if (!nombreCentro || !direccionCentro) {
+        return res.status(400).json({
+          ok: false,
+          mensaje: 'Debe ingresar el nombre y la dirección del nuevo centro público.'
+        });
+      }
+
+      const nuevoEstId = `EST-${String(dataStore.establecimientos.length + 1).padStart(3, '0')}`;
+      // Coordenadas por defecto en Lima Metropolitana si no se especifican otras
+      const latFinal = lat ? parseFloat(lat) : -12.0464 + (Math.random() - 0.5) * 0.08;
+      const lngFinal = lng ? parseFloat(lng) : -77.0428 + (Math.random() - 0.5) * 0.08;
+
+      const nuevoEstablecimiento = {
+        id: nuevoEstId,
+        nombre: nombreCentro.trim(),
+        direccion: direccionCentro.trim(),
+        lat: Number(latFinal.toFixed(4)),
+        lng: Number(lngFinal.toFixed(4)),
+        capacidad: Number(capacidadCentro) || 50,
+        estado: 'Activo'
+      };
+
+      dataStore.establecimientos.push(nuevoEstablecimiento);
+      establecimientoIdAsignado = nuevoEstId;
+    }
+
     const nuevoUsuario = {
       id: `USR-${String(dataStore.usuarios.length + 1).padStart(3, '0')}`,
-      nombre,
-      correo: correo.toLowerCase(),
+      nombre: nombre.trim(),
+      correo: correo.toLowerCase().trim(),
       password: dataStore.hashPassword(password),
       rol: rolFinal,
-      establecimientoId: rolFinal === 'admin' ? null : establecimientoId
+      establecimientoId: establecimientoIdAsignado
     };
 
     dataStore.usuarios.push(nuevoUsuario);
+    dataStore.guardarDatos(); // Persistir en data.json
 
     return res.status(201).json({
       ok: true,
-      mensaje: 'Usuario registrado exitosamente.',
+      mensaje: 'Centro y cuenta registrados exitosamente. Ya puede iniciar sesión.',
       usuario: {
         id: nuevoUsuario.id,
         nombre: nuevoUsuario.nombre,
@@ -68,7 +102,7 @@ const loginUsuario = (req, res) => {
     }
 
     const usuario = dataStore.usuarios.find(
-      u => u.correo.toLowerCase() === correo.toLowerCase() && u.password === dataStore.hashPassword(password)
+      u => u.correo.toLowerCase() === correo.toLowerCase().trim() && u.password === dataStore.hashPassword(password)
     );
 
     if (!usuario) {
