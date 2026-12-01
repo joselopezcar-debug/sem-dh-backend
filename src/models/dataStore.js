@@ -86,32 +86,35 @@ const datosIniciales = {
   ]
 };
 
-// Cargar datos guardados si existen, o inicializar archivo data.json
 let estadoCargado = datosIniciales;
-if (fs.existsSync(DB_FILE)) {
-  try {
+try {
+  if (fs.existsSync(DB_FILE)) {
     const raw = fs.readFileSync(DB_FILE, 'utf-8');
     estadoCargado = JSON.parse(raw);
-  } catch (err) {
-    console.error('Error leyendo data.json, usando datos iniciales:', err.message);
+  } else {
+    fs.writeFileSync(DB_FILE, JSON.stringify(datosIniciales, null, 2), 'utf-8');
   }
-} else {
-  fs.writeFileSync(DB_FILE, JSON.stringify(datosIniciales, null, 2), 'utf-8');
+} catch (err) {
+  console.error('Aviso: Usando almacenamiento en memoria:', err.message);
 }
 
 const dataStore = {
   hashPassword,
-  usuarios: estadoCargado.usuarios,
-  establecimientos: estadoCargado.establecimientos,
-  solicitudes: estadoCargado.solicitudes,
+  usuarios: estadoCargado.usuarios || datosIniciales.usuarios,
+  establecimientos: estadoCargado.establecimientos || datosIniciales.establecimientos,
+  solicitudes: estadoCargado.solicitudes || datosIniciales.solicitudes,
   sesiones: {},
   guardarDatos() {
-    const snapshot = {
-      usuarios: this.usuarios,
-      establecimientos: this.establecimientos,
-      solicitudes: this.solicitudes
-    };
-    fs.writeFileSync(DB_FILE, JSON.stringify(snapshot, null, 2), 'utf-8');
+    try {
+      const snapshot = {
+        usuarios: this.usuarios,
+        establecimientos: this.establecimientos,
+        solicitudes: this.solicitudes
+      };
+      fs.writeFileSync(DB_FILE, JSON.stringify(snapshot, null, 2), 'utf-8');
+    } catch (err) {
+      console.error('No se pudo escribir en data.json:', err.message);
+    }
   }
 };
 

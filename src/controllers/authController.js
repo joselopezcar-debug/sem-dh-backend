@@ -72,7 +72,9 @@ const registrarUsuario = (req, res) => {
     };
 
     dataStore.usuarios.push(nuevoUsuario);
-    dataStore.guardarDatos(); // Persistir en data.json
+    if (typeof dataStore.guardarDatos === 'function') {
+      dataStore.guardarDatos();
+    }
 
     return res.status(201).json({
       ok: true,
@@ -130,7 +132,8 @@ const loginUsuario = (req, res) => {
       usuario: datosSesion
     });
   } catch (error) {
-    return res.status(500).json({ ok: false, mensaje: 'Error al iniciar sesión', error: error.message });
+    console.error('Error detallado en registro:', error);
+    return res.status(500).json({ ok: false, mensaje: `Error en el servidor: ${error.message}` });
   }
 };
 

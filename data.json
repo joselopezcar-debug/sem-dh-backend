@@ -31,6 +31,14 @@
       "password": "3963457781fb7a0d5c05f643a76c414611270c4d16d767712eac8a28ff74a5e5",
       "rol": "solicitante",
       "establecimientoId": "EST-003"
+    },
+    {
+      "id": "USR-005",
+      "nombre": "Armando paredes",
+      "correo": "posta.sanfernando@semdh.gob.pe",
+      "password": "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+      "rol": "solicitante",
+      "establecimientoId": "EST-004"
     }
   ],
   "establecimientos": [
@@ -60,6 +68,15 @@
       "lng": -76.9436,
       "capacidad": 30,
       "estado": "Operativo"
+    },
+    {
+      "id": "EST-004",
+      "nombre": "Centro de Salud Materno SAN FERNANDO",
+      "direccion": "W2R3+394, Santos Chocano, El Agustino 15019",
+      "lat": -12.0769,
+      "lng": -77.0436,
+      "capacidad": 50,
+      "estado": "Activo"
     }
   ],
   "solicitudes": [
