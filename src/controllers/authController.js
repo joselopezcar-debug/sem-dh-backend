@@ -36,24 +36,31 @@ const registrarUsuario = (req, res) => {
 
     // Si se registra un nuevo centro público, crear el establecimiento en la red
     if (rolFinal === 'solicitante') {
-      if (!nombreCentro || !direccionCentro) {
+      if (!nombreCentro || !direccionCentro || !lat || !lng) {
         return res.status(400).json({
           ok: false,
-          mensaje: 'Debe ingresar el nombre y la dirección del nuevo centro público.'
+          mensaje: 'Debe ingresar nombre, dirección, latitud y longitud del centro público.'
+        });
+      }
+
+      const latNum = parseFloat(lat);
+      const lngNum = parseFloat(lng);
+
+      if (isNaN(latNum) || isNaN(lngNum)) {
+        return res.status(400).json({
+          ok: false,
+          mensaje: 'Las coordenadas de latitud y longitud deben ser valores numéricos válidos.'
         });
       }
 
       const nuevoEstId = `EST-${String(dataStore.establecimientos.length + 1).padStart(3, '0')}`;
-      // Coordenadas por defecto en Lima Metropolitana si no se especifican otras
-      const latFinal = lat ? parseFloat(lat) : -12.0464 + (Math.random() - 0.5) * 0.08;
-      const lngFinal = lng ? parseFloat(lng) : -77.0428 + (Math.random() - 0.5) * 0.08;
 
       const nuevoEstablecimiento = {
         id: nuevoEstId,
         nombre: nombreCentro.trim(),
         direccion: direccionCentro.trim(),
-        lat: Number(latFinal.toFixed(4)),
-        lng: Number(lngFinal.toFixed(4)),
+        lat: latNum,
+        lng: lngNum,
         capacidad: Number(capacidadCentro) || 50,
         estado: 'Activo'
       };
